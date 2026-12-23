@@ -1,12 +1,19 @@
 # Shelly Dimmer WebSocket – Home Assistant Integration
 
-Eine Home Assistant Custom Integration für den **Shelly Dimmer 0/1-10V PM Gen3**, die eine persistente WebSocket-Verbindung (RPC Push) nutzt statt Polling.
+Eine Home Assistant Custom Integration für Shelly Gen2+-Geräte per **WebSocket (RPC Push)** statt Polling.
+Unterstützt werden:
+
+- **Shelly Dimmer 0/1-10V PM Gen3**
+- **Shelly EM Mini Gen4** (EM1-Energiemessung, einphasig)
+
+Das Gerät wird bei der Einrichtung automatisch erkannt (Dimmer inkl. Light-Entity, EM Mini nur Sensoren + Neustart-Button).
 
 ## Features
 
 - **Echtzeit-Updates** via WebSocket (kein Polling)
-- **Light Entity**: Dimmer ein/ausschalten + Helligkeit regeln (0–100%)
-- **Sensoren**: Watt, Volt, Ampere, kWh (Gesamtenergie)
+- **Light Entity** (nur Dimmer): Dimmer ein/ausschalten + Helligkeit regeln (0–100%)
+- **Sensoren Dimmer**: Leistung, Spannung, Stromstärke, Energie
+- **Sensoren EM Mini Gen4**: Leistung, Spannung, Stromstärke, Frequenz, Leistungsfaktor, Energie, eingespeiste Energie
 - **Button**: Gerät neu starten
 - **Automatische Wiederverbindung** bei Verbindungsabbruch
 - **Optionale Authentifizierung** (SHA-256 Digest)
@@ -57,11 +64,14 @@ Pro Gerät werden folgende Entitäten erstellt:
 
 | Entität | Typ | Beschreibung |
 |---------|-----|-------------|
-| `light.{name}` | Light | Dimmer (Ein/Aus + Helligkeit) |
+| `light.{name}` | Light | Dimmer (Ein/Aus + Helligkeit) – nur Dimmer |
 | `sensor.{name}_leistung` | Sensor | Aktuelle Leistung in W |
 | `sensor.{name}_spannung` | Sensor | Spannung in V |
 | `sensor.{name}_stromstarke` | Sensor | Stromstärke in A |
 | `sensor.{name}_energie` | Sensor | Gesamtenergie in Wh |
+| `sensor.{name}_eingespeiste_energie` | Sensor | Eingespeiste Energie in Wh – nur EM Mini Gen4 |
+| `sensor.{name}_frequenz` | Sensor | Netzfrequenz in Hz – nur EM Mini Gen4 |
+| `sensor.{name}_leistungsfaktor` | Sensor | Leistungsfaktor in % – nur EM Mini Gen4 |
 | `button.{name}_neustart` | Button | Gerät neu starten |
 
 ---
@@ -80,7 +90,7 @@ Die Integration hält eine **dauerhafte WebSocket-Verbindung** zu `ws://<IP>/rpc
 ## Voraussetzungen
 
 - Home Assistant **2024.1.0** oder neuer
-- Shelly Dimmer 0/1-10V PM **Gen3** im lokalen Netzwerk
+- Shelly Dimmer 0/1-10V PM **Gen3** oder Shelly EM Mini **Gen4** im lokalen Netzwerk
 - Python-Abhängigkeit `aiohttp` (bereits in HA enthalten)
 
 ---

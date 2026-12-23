@@ -1,4 +1,4 @@
-"""Shelly Dimmer WebSocket integration."""
+"""Shelly WebSocket integration."""
 from __future__ import annotations
 
 import logging
@@ -8,7 +8,12 @@ from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PASSWORD, CONF_PORT, 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
-from .const import DOMAIN, PLATFORMS
+from .const import (
+    CONF_DEVICE_TYPE,
+    DEVICE_TYPE_DIMMER,
+    DOMAIN,
+    platforms_for_device_type,
+)
 from .websocket_client import ShellyWebSocketClient
 
 _LOGGER = logging.getLogger(__name__)
@@ -19,7 +24,7 @@ SIGNAL_DISCONNECTED = f"{DOMAIN}_disconnected_{{entry_id}}"
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Shelly Dimmer WS from a config entry."""
+    """Set up Shelly WS from a config entry."""
     host = entry.data[CONF_HOST]
     port = entry.data[CONF_PORT]
     username = entry.data.get(CONF_USERNAME) or None
@@ -47,13 +52,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = client
     await client.start()
 
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    device_type = entry.data.get(CONF_DEVICE_TYPE, DEVICE_TYPE_DIMMER)
+    await hass.config_entries.async_forward_entry_setups(
+        entry, platforms_for_device_type(device_type)
+    )
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    device_type = entry.data.get(CONF_DEVICE_TYPE, DEVICE_TYPE_DIMMER)
+    unload_ok = await hass.config_entries.async_unload_platforms(
+        entry, platforms_for_device_type(device_type)
+    )
     if unload_ok:
         client: ShellyWebSocketClient = hass.data[DOMAIN].pop(entry.entry_id)
         await client.stop()

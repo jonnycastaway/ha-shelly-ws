@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Shelly Dimmer WebSocket einrichten",
-        "description": "Verbinde dich mit deinem Shelly Dimmer 0/1-10V PM Gen3 per WebSocket.",
+        "title": "Shelly WebSocket einrichten",
+        "description": "Verbinde dich mit deinem Shelly (Dimmer 0/1-10V PM Gen3 oder EM Mini Gen4) per WebSocket.",
         "data": {
           "name": "Gerätename",
           "host": "IP-Adresse",

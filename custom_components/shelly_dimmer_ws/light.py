@@ -13,7 +13,7 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import SIGNAL_CONNECTED, SIGNAL_DISCONNECTED, SIGNAL_UPDATE
-from .const import DOMAIN
+from .const import CONF_MODEL, DEFAULT_MODEL_DIMMER, DOMAIN
 from .websocket_client import ShellyWebSocketClient
 
 _LOGGER = logging.getLogger(__name__)
@@ -43,7 +43,7 @@ class ShellyDimmerLight(LightEntity):
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.data[CONF_NAME],
             manufacturer="Shelly",
-            model="Dimmer 0/1-10V PM Gen3",
+            model=entry.data.get(CONF_MODEL, DEFAULT_MODEL_DIMMER),
         )
         self._attr_is_on = False
         self._attr_brightness = 255

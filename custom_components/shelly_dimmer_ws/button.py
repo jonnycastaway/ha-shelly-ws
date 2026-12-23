@@ -1,4 +1,4 @@
-"""Button platform for Shelly Dimmer WebSocket – reboot."""
+"""Button platform for Shelly WebSocket – reboot."""
 from __future__ import annotations
 
 import logging
@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from .const import CONF_MODEL, DEFAULT_MODEL_DIMMER, DOMAIN
 from .websocket_client import ShellyWebSocketClient
 
 _LOGGER = logging.getLogger(__name__)
@@ -39,7 +39,7 @@ class ShellyRebootButton(ButtonEntity):
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.data[CONF_NAME],
             manufacturer="Shelly",
-            model="Dimmer 0/1-10V PM Gen3",
+            model=entry.data.get(CONF_MODEL, DEFAULT_MODEL_DIMMER),
         )
 
     async def async_press(self) -> None:
